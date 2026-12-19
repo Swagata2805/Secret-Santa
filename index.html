@@ -149,7 +149,7 @@ nav{position:absolute;z-index:7;top:64px;left:16px;display:flex;gap:10px;align-i
     <svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMax slice"><circle cx="88" cy="30" r="12" fill="#fff8d8"/><circle cx="83" cy="27" r="12" fill="#0d1f40" opacity=".0"/><path d="M0 130 L20 112 L40 130 L40 160 L0 160Z M44 124 l26-22 26 22 v36 h-52Z M96 134 l14-12 14 12v26h-28Z" fill="#14294d"/><path d="M0 130 L20 112 L40 130 L36 128 L20 116 L4 128Z M44 124 l26-22 26 22-4-1-22-17-22 17Z M96 134 l14-12 14 12-3 0-11-9-11 9Z" fill="#fff"/><rect x="58" y="130" width="7" height="8" fill="#ffd36b"/><rect x="104" y="142" width="6" height="7" fill="#ffd36b"/><path d="M0 150 Q30 140 60 150 T120 148 V160 H0Z" fill="#fff"/></svg>
   </div>
   <div class="sill"></div>
-  <div class="tally" id="plays" aria-live="polite"><span class="star">★</span><b id="countN">0</b><span class="hide" id="countR">0</span><span class="star">★</span></div>
+  <div class="tally" id="plays" aria-live="polite"><span class="star">★</span><b id="countN">0</b><span>people have played</span><span class="star">★</span></div>
   <h1>Secret Santa</h1>
   <div class="floor"></div><div class="rug"></div>
   <div class="fire" role="img" aria-label="Cream fireplace with a crackling fire, holly garland, candles and presents on the mantel">
@@ -446,7 +446,7 @@ const draw=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.
 $('start').onclick=()=>{const names=S.names.slice(0,S.n).map(s=>(s||'').trim());
 if(names.some(s=>!s)){$('err').textContent='Santa needs every name filled in.';return}
 const low=names.map(s=>s.toLowerCase());if(new Set(low).size!==low.length){$('err').textContent='Two people share a name. Add a surname or initial.';return}
-$('err').textContent='';S.names=names;S.pairs=draw(names.length);S.seen=names.map(()=>false);save();render();jingle();say('Names are in my sack! Find your tag.',true)};
+$('err').textContent='';S.names=names;S.pairs=draw(names.length);S.seen=names.map(()=>false);save();render();if(typeof addPlayers==='function')addPlayers(names.length);jingle();say('Names are in my sack! Find your tag.',true)};
 
 /* board */
 const render=()=>{const on=!!S.pairs;$('setup').classList.toggle('hide',on);$('board').classList.toggle('hide',!on);$('hero').classList.toggle('small',on);
@@ -482,7 +482,7 @@ const land=()=>{reel.classList.remove('spin');rn.textContent=to;reel.classList.a
 reel.insertAdjacentHTML('beforeend',`<p style="margin:10px 0 0;color:#7a4a4c">Shh. This stays between you and Santa.</p>`);
 P.querySelector('h2').textContent='Ho ho ho! 🎅';
 P.insertAdjacentHTML('beforeend',`<div class="row"><button class="btn" id="ok">Got it, hide it</button></div>`);
-$('ok').onclick=()=>{if(!S.seen[i])hitCount();S.seen[i]=true;save();const left=S.seen.filter(x=>!x).length;
+$('ok').onclick=()=>{S.seen[i]=true;save();const left=S.seen.filter(x=>!x).length;
 show(`<h2>All hidden 🤫</h2><p>${left?`Now pass the phone to the next elf. ${left} still to go!`:'That was the last one!'}</p><div class="row"><button class="gold" id="nx">${left?'Next person':'See the board'}</button></div>`);
 $('nx').onclick=()=>{close();if(left)say(quips[Math.floor(Math.random()*3)],false);else{say('Everyone\'s matched! Ho ho ho!',true);fanfare();confetti(120)}}}};
 step()};
@@ -505,12 +505,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.classList.contains('hide'
 
 
 /* live play counter (works on the live site; hidden where the network is blocked) */
-const CNT='https://abacus.jasoncameron.dev';const CNS='swagata-secret-santa-2026',CKEY='players';
-let shown=0,cAnim;const showCount=v=>{if(typeof v!=='number')return;try{localStorage.setItem('ss-plays',v)}catch(e){}const el=$('plays'),n=$('countN');if(v===shown)return;const from=shown,t0=performance.now(),dur=from?900:1800;cancelAnimationFrame(cAnim);
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;const step=t=>{const k=still?1:Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);const x=Math.round(from+(v-from)*e);n.textContent=(x*15).toLocaleString('en-IN');$('countR').textContent=x.toLocaleString('en-IN');if(k<1)cAnim=requestAnimationFrame(step);else{shown=v;el.classList.remove('bump');el.offsetWidth;el.classList.add('bump')}};cAnim=requestAnimationFrame(step)};
+const CNT='https://abacus.jasoncameron.dev';const CNS='swagata-secret-santa-2026',CKEY='participants';
+let shown=0,cAnim;const showCount=v=>{if(typeof v!=='number')return;try{localStorage.setItem('ss-people',v)}catch(e){}const el=$('plays'),n=$('countN');if(v===shown)return;const from=shown,t0=performance.now(),dur=from?900:1800;cancelAnimationFrame(cAnim);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;const step=t=>{const k=still?1:Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);const x=Math.round(from+(v-from)*e);n.textContent=x.toLocaleString('en-IN');if(k<1)cAnim=requestAnimationFrame(step);else{shown=v;el.classList.remove('bump');el.offsetWidth;el.classList.add('bump')}};cAnim=requestAnimationFrame(step)};
 const getCount=()=>fetch(`${CNT}/get/${CNS}/${CKEY}`).then(r=>r.ok?r.json():null).then(j=>j&&showCount(j.value)).catch(()=>{});
-const hitCount=()=>{const opt=shown+1;fetch(`${CNT}/hit/${CNS}/${CKEY}`).then(r=>r.ok?r.json():null).then(j=>showCount(j?j.value:opt)).catch(()=>showCount(opt))};
-{let c=0;try{c=+localStorage.getItem('ss-plays')||0}catch(e){}showCount(c)}
+const addPlayers=n=>{showCount(shown+n);let last=null;const go=i=>{if(i>=n){if(last!==null)showCount(Math.max(last,shown));return}fetch(`${CNT}/hit/${CNS}/${CKEY}`).then(r=>r.ok?r.json():null).then(j=>{if(j)last=j.value}).catch(()=>{}).finally(()=>setTimeout(()=>go(i+1),400))};go(0)};
+{let c=0;try{c=+localStorage.getItem('ss-people')||0}catch(e){}showCount(c)}
 getCount();setInterval(()=>{if(!document.hidden)getCount()},60000);
 
 
