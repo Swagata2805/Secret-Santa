@@ -48,6 +48,8 @@ background:radial-gradient(60% 55% at 52% 78%,#ff8a3d40,transparent 70%),repeati
 .rug{position:absolute;left:50%;bottom:1%;width:min(70cqw,90cqh);height:9%;transform:translateX(-46%);border-radius:50%;background:repeating-radial-gradient(#a3242a 0 10px,#c8a24a 10px 13px,#8e1b20 13px 22px);opacity:.9}
 .tally{position:absolute;z-index:6;left:50%;top:calc(15cqh - 34px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;background:#00000038;border:1.5px solid #ffcf5a99;border-radius:999px;padding:5px 16px;font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:20px;color:#ffe9c2;box-shadow:0 0 18px #ffcf5a33;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
 .tally b{font:900 20px/1 Nunito,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.tally .mul{font-size:.85em}.tally .mul i{font:800 .95em/1 Nunito,sans-serif;font-style:normal;color:#fff}.tally .mul em{font-style:normal;color:var(--gold)}
+@media(max-width:520px){.tally .mul em{display:none}}
 .tally .star{color:var(--gold);font-size:14px;animation:bulb 1.2s ease-in-out infinite alternate}
 .tally.bump b{animation:bump .5s ease}
 @keyframes bump{40%{transform:scale(1.35);color:#fff}}
@@ -94,6 +96,9 @@ nav{position:absolute;z-index:7;top:64px;left:16px;display:flex;gap:10px;align-i
 @keyframes wig{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(-5deg)}95%{transform:rotate(5deg)}}
 @keyframes glint{0%,70%,100%{opacity:0;transform:scale(.2) rotate(0)}82%{opacity:1;transform:scale(1) rotate(45deg)}}
 .gift2{position:absolute;z-index:3;left:48.5%;bottom:2%;width:min(7.5cqw,13cqh);aspect-ratio:363/300;height:auto;filter:drop-shadow(0 6px 6px #0005);transform-origin:50% 100%;animation:wig 4s ease-in-out infinite 1s;cursor:pointer}
+.cat .tip{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px);white-space:nowrap;background:#fff;color:var(--red);font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:17px;padding:6px 14px;border-radius:14px;box-shadow:0 8px 20px #0005;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:8}
+.cat .tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}
+.cat:hover .tip,.cat .tip.show{opacity:1;transform:translate(-50%,-4px)}
 .cat{position:absolute;z-index:3;left:40%;bottom:2.5%;width:min(15cqw,26cqh);aspect-ratio:543/420;transform:translateX(-50%);cursor:pointer}
 .cat img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 92%;animation:catbr 3.8s ease-in-out infinite;filter:drop-shadow(0 6px 6px #0004)}
 @keyframes catbr{0%,100%{transform:scale(1,1)}40%{transform:scale(1.012,1.035)}}
@@ -144,7 +149,7 @@ nav{position:absolute;z-index:7;top:64px;left:16px;display:flex;gap:10px;align-i
     <svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMax slice"><circle cx="88" cy="30" r="12" fill="#fff8d8"/><circle cx="83" cy="27" r="12" fill="#0d1f40" opacity=".0"/><path d="M0 130 L20 112 L40 130 L40 160 L0 160Z M44 124 l26-22 26 22 v36 h-52Z M96 134 l14-12 14 12v26h-28Z" fill="#14294d"/><path d="M0 130 L20 112 L40 130 L36 128 L20 116 L4 128Z M44 124 l26-22 26 22-4-1-22-17-22 17Z M96 134 l14-12 14 12-3 0-11-9-11 9Z" fill="#fff"/><rect x="58" y="130" width="7" height="8" fill="#ffd36b"/><rect x="104" y="142" width="6" height="7" fill="#ffd36b"/><path d="M0 150 Q30 140 60 150 T120 148 V160 H0Z" fill="#fff"/></svg>
   </div>
   <div class="sill"></div>
-  <div class="tally hide" id="plays" aria-live="polite"><span class="star">★</span><b id="countN">0</b><span>players so far</span><span class="star">★</span></div>
+  <div class="tally" id="plays" aria-live="polite"><span class="star">★</span><b id="countN">0</b><span class="mul">= <i id="countR">0</i> players × 15 <em>(Roll No. 15)</em></span><span class="star">★</span></div>
   <h1>Secret Santa</h1>
   <div class="floor"></div><div class="rug"></div>
   <div class="fire" role="img" aria-label="Cream fireplace with a crackling fire, holly garland, candles and presents on the mantel">
@@ -173,7 +178,7 @@ nav{position:absolute;z-index:7;top:64px;left:16px;display:flex;gap:10px;align-i
     </svg>
   </div>
   <img class="gift2" id="gift2" src="gift.webp" alt="Wrapped present beside the cat" width="363" height="300">
-  <div class="cat" id="cat" role="img" aria-label="Cat curled up asleep in front of the fireplace"><img src="cat.webp" alt="" width="543" height="420"><span class="z">z</span><span class="z">z</span><span class="z">Z</span></div>
+  <div class="cat" id="cat" role="img" aria-label="Cat curled up asleep in front of the fireplace"><img src="cat.webp" alt="" width="543" height="420"><span class="z">z</span><span class="z">z</span><span class="z">Z</span><span class="tip" id="cattip">Tap on the kitty to make him purr 🐾</span></div>
   <img class="tree" src="tree.webp" alt="Decorated Christmas tree with presents underneath" width="740" height="1000">
   <div class="santa" id="santa" role="img" aria-label="Santa laughing and ringing a bell, carrying a sack of gifts"><div class="sb"><img src="santa_body.webp" alt="" width="615" height="900"><img class="hand" id="hand" src="santa_hand.webp" alt="" width="615" height="900"></div></div>
   <div class="tw" id="tw" aria-hidden="true"></div>
@@ -501,13 +506,17 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.classList.contains('hide'
 
 /* live play counter (works on the live site; hidden where the network is blocked) */
 const CNT='https://abacus.jasoncameron.dev';const CNS='swagata-secret-santa-2026',CKEY='players';
-let shown=0,cAnim;const showCount=v=>{if(typeof v!=='number')return;const el=$('plays'),n=$('countN');el.classList.remove('hide');if(v===shown)return;const from=shown,t0=performance.now(),dur=from?900:1800;cancelAnimationFrame(cAnim);
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;const step=t=>{const k=still?1:Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);n.textContent=Math.round(from+(v-from)*e).toLocaleString('en-IN');if(k<1)cAnim=requestAnimationFrame(step);else{shown=v;el.classList.remove('bump');el.offsetWidth;el.classList.add('bump')}};cAnim=requestAnimationFrame(step)};
+let shown=0,cAnim;const showCount=v=>{if(typeof v!=='number')return;try{localStorage.setItem('ss-plays',v)}catch(e){}const el=$('plays'),n=$('countN');if(v===shown)return;const from=shown,t0=performance.now(),dur=from?900:1800;cancelAnimationFrame(cAnim);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;const step=t=>{const k=still?1:Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);const x=Math.round(from+(v-from)*e);n.textContent=(x*15).toLocaleString('en-IN');$('countR').textContent=x.toLocaleString('en-IN');if(k<1)cAnim=requestAnimationFrame(step);else{shown=v;el.classList.remove('bump');el.offsetWidth;el.classList.add('bump')}};cAnim=requestAnimationFrame(step)};
 const getCount=()=>fetch(`${CNT}/get/${CNS}/${CKEY}`).then(r=>r.ok?r.json():null).then(j=>j&&showCount(j.value)).catch(()=>{});
-const hitCount=()=>fetch(`${CNT}/hit/${CNS}/${CKEY}`).then(r=>r.ok?r.json():null).then(j=>j&&showCount(j.value)).catch(()=>{});
+const hitCount=()=>{const opt=shown+1;fetch(`${CNT}/hit/${CNS}/${CKEY}`).then(r=>r.ok?r.json():null).then(j=>showCount(j?j.value:opt)).catch(()=>showCount(opt))};
+{let c=0;try{c=+localStorage.getItem('ss-plays')||0}catch(e){}showCount(c)}
 getCount();setInterval(()=>{if(!document.hidden)getCount()},60000);
 
 
+
+/* on touch screens, show the kitty hint once */
+if(matchMedia('(hover:none)').matches)setTimeout(()=>{const t=$('cattip');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000)},6000);
 /* scroll-down cue on the first screen */
 {const c=$('cue');const upd=()=>{const tgt=S.pairs?$('board'):$('setup'),r=tgt.getBoundingClientRect();c.classList.toggle('gone',scrollY>60||r.top<innerHeight*0.55||!M.classList.contains('hide'))};
 c.onclick=()=>{(S.pairs?$('board'):$('setup')).scrollIntoView({behavior:'smooth',block:'start'})};
